@@ -3,9 +3,9 @@
 // caller (WantsJSON).
 //
 // The decision and the writing live in one package because sharing only one of them lets
-// the other split per app. What had actually split was the Content-Type
-// ("application/json" vs "application/json; charset=utf-8") and the handling of an encode
-// failure (logged with context, logged without it, or swallowed).
+// the other drift per service: the Content-Type ("application/json" vs
+// "application/json; charset=utf-8") and the handling of an encode failure (logged with
+// context, logged without it, or swallowed).
 //
 // A representation is chosen only when one resource has two representations. Splitting a
 // route into a screen route and an API route means keeping two copies of the same fetch,
@@ -122,10 +122,9 @@ func ErrorJSON(w http.ResponseWriter, r *http.Request, status int, message strin
 //
 // The text of an internal error (the host it connected to, a storage path, an SDK message)
 // is visible to the user if it goes into the body as is. That is why URL convention 2.6
-// says "log the details of a 5xx and keep them out of the body". When every handler writes
-// that as the two lines "slog, then canned text", the canned text splits per service
-// ("internal server error", StatusText, Japanese) and paths that pass err.Error() straight
-// through creep in.
+// says "log the details of a 5xx and keep them out of the body". Written by hand in every
+// handler as "slog, then canned text", the canned text drifts between services and paths
+// that pass err.Error() straight through creep in.
 //
 // It logs with r's context, so attributes put on ctx through slogctx (job_id and so on)
 // are included. The body is JSON or text/plain according to Accept (the same as Error).

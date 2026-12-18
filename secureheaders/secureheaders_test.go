@@ -50,14 +50,14 @@ func TestDefaults(t *testing.T) {
 	}
 }
 
-// TestMatchesCurrentAppPolicies checks that this assembly reproduces the CSPs the consuming
-// apps send.
+// TestExternalSourceCombinations checks the four combinations of external image and media
+// origins a service can need.
 //
-// adk-review and ap-story do not write media-src, but with default-src 'self', writing
-// media-src 'self' or not means the same thing. This states explicitly that lifting the
-// policy into the kit does not change behavior.
-func TestMatchesCurrentAppPolicies(t *testing.T) {
-	const gcs = "https://storage.googleapis.com"
+// A service that names no media origin still gets an explicit media-src 'self'; with
+// default-src 'self' that means the same thing, so assembling the policy here changes no
+// behaviour for a service that never wrote media-src.
+func TestExternalSourceCombinations(t *testing.T) {
+	const origin = "https://media.example.com"
 
 	tests := []struct {
 		app      string
@@ -66,28 +66,28 @@ func TestMatchesCurrentAppPolicies(t *testing.T) {
 		wantMedi string
 	}{
 		{
-			app:      "adk-review (no external origin)",
+			app:      "no external origin",
 			cfg:      secureheaders.Config{},
 			wantImg:  "img-src 'self' data:",
 			wantMedi: "media-src 'self'",
 		},
 		{
-			app:      "ap-mv (external images and audio)",
-			cfg:      secureheaders.Config{ImageSources: []string{gcs}, MediaSources: []string{gcs}},
-			wantImg:  "img-src 'self' data: " + gcs,
-			wantMedi: "media-src 'self' " + gcs,
+			app:      "external images and audio",
+			cfg:      secureheaders.Config{ImageSources: []string{origin}, MediaSources: []string{origin}},
+			wantImg:  "img-src 'self' data: " + origin,
+			wantMedi: "media-src 'self' " + origin,
 		},
 		{
-			app:      "ap-story (external images only)",
-			cfg:      secureheaders.Config{ImageSources: []string{gcs}},
-			wantImg:  "img-src 'self' data: " + gcs,
+			app:      "external images only",
+			cfg:      secureheaders.Config{ImageSources: []string{origin}},
+			wantImg:  "img-src 'self' data: " + origin,
 			wantMedi: "media-src 'self'",
 		},
 		{
-			app:      "ap-voice (external audio only)",
-			cfg:      secureheaders.Config{MediaSources: []string{gcs}},
+			app:      "external audio only",
+			cfg:      secureheaders.Config{MediaSources: []string{origin}},
 			wantImg:  "img-src 'self' data:",
-			wantMedi: "media-src 'self' " + gcs,
+			wantMedi: "media-src 'self' " + origin,
 		},
 	}
 

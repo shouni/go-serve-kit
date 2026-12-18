@@ -6,7 +6,7 @@
 // *Sources and AllowInlineStyle.
 //
 //	r.Use(secureheaders.Middleware(secureheaders.Config{
-//	    MediaSources: []string{"https://storage.googleapis.com"},
+//	    MediaSources: []string{"https://media.example.com"},
 //	}))
 package secureheaders
 
