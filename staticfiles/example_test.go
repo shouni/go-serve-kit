@@ -34,3 +34,20 @@ func ExampleNew() {
 	// /static/vendor/bootstrap-5.3.8/bootstrap.css -> 200 "public, max-age=31536000, immutable"
 	// /static/css/ -> 404 ""
 }
+
+// DisableETag is for an FS whose contents can change after startup (os.DirFS during
+// development): the ETag is computed once, so it would go stale.
+func ExampleNew_disableETag() {
+	assets := fstest.MapFS{"static/css/app.css": {Data: []byte("body{}")}}
+
+	files, err := staticfiles.New(staticfiles.Config{FS: assets, Dir: "static", DisableETag: true})
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	rec := httptest.NewRecorder()
+	files.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/static/css/app.css", nil))
+	fmt.Printf("%d etag=%q\n", rec.Code, rec.Header().Get("ETag"))
+	// Output:
+	// 200 etag=""
+}
